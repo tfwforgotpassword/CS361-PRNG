@@ -20,6 +20,14 @@ def write_json(path, data):
     temp.replace(path)
 
 
+def validate_range_bounds(bottom_incl, top_incl):
+    for bound in (bottom_incl, top_incl):
+        if isinstance(bound, bool) or not isinstance(bound, int):
+            raise ValueError("Range bounds must be integers.")
+    if bottom_incl > top_incl:
+        raise ValueError("bottom value cannot be higher.")
+
+
 def main():
     REQUESTS.mkdir(exist_ok=True)
     RESPONSES.mkdir(exist_ok=True)
@@ -64,15 +72,21 @@ def main():
                         "category not found."
                     )
 
+                if isinstance(range_req, bool):
+                    bottom_incl, top_incl = 1, 10
+                else:
+                    if not isinstance(range_req, list) or len(range_req) != 2:
+                        raise ValueError("range must contain exactly two integer bounds.")
+                    bottom_incl, top_incl = range_req
+                    validate_range_bounds(bottom_incl, top_incl)
+
+                number = random.randint(bottom_incl, top_incl)
+
             except (ValueError, KeyError, TypeError) as error:
                 write_json(response_file, {"error": str(error)})
                 request_file.unlink()
                 continue
 
-            if type(range_req) == bool:
-                number = random.randint(1, 10)
-            else:
-                number = random.randint(range_req[0], range_req[1])
             # Keep each user's data separate.
             if user_id not in results:
                 results[user_id] = {}
