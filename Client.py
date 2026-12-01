@@ -3,7 +3,7 @@ import time
 import uuid
 from os.path import exists
 
-from PRNG import REQUESTS, RESPONSES, write_json
+from PRNG import REQUESTS, RESPONSES, validate_range_bounds, write_json
 
 
 class PRNGClient:
@@ -100,8 +100,7 @@ class PRNGClient:
     def generate_range(self, category, bottom_incl, top_incl):
         if not isinstance(category, str) or not category.strip():
             raise ValueError("category must be a non-empty string.")
-        if bottom_incl > top_incl:
-            raise ValueError("bottom value cannot be higher.")
+        validate_range_bounds(bottom_incl, top_incl)
         # Give every request a unique filename.
         request_id = uuid.uuid4().hex
         request_file = REQUESTS / f"{request_id}.json"
