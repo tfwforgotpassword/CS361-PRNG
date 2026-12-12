@@ -1,6 +1,6 @@
 # PRNG Microservice
 
-This microservice generates a random integer from 1 to 10. It uses JSON files to communicate with the main program and saves the latest result for each user and category.
+This microservice generates a random integer from 1 to 10 by default, or within a custom inclusive range. It uses JSON files to communicate with the main program and saves the latest result for each user and category.
 
 ## Requirements
 
@@ -27,6 +27,9 @@ prng = PRNGClient("your_user_id")
 # Send a request and wait for the returned number.
 number = prng.generate("category")
 
+# Both endpoints are included. This call always returns 7.
+roll = prng.generate_range("roll", 7, 7)
+
 # Use the received number.
 print("Received:", number)
 ```
@@ -36,8 +39,8 @@ You can reuse the same client for additional calls.
 
 ### Requesting Data
 
-Calling `generate(category)`, `generate(category, bottom_integer,
-top_integer)`, or `retrieve(category)` writes a JSON request 
+Calling `generate(category)`, `generate_range(category, bottom_incl, top_incl)`,
+or `retrieve(category)` writes a JSON request
 containing the user ID and category to the `requests/` folder. 
 Each request has a unique filename.
 
@@ -46,7 +49,7 @@ Each request has a unique filename.
 The microservice processes the request and writes a JSON response
 to the `responses/` folder using the same filename.
 
-The same `generate()` or `retrieve()` call waits for the response, 
+The same `generate()`, `generate_range()`, or `retrieve()` call waits for the response,
 reads it, and returns the random number. No separate receive call is needed.
 If no response arrives within 60 seconds, it raises a `TimeoutError`.
 
@@ -78,7 +81,7 @@ Results are organized by user and category:
     }
 }
 
-A new `generate()` request replaces only that user's result in the requested category. Other results remain unchanged. The same random number may appear again.
+A new `generate()` or `generate_range()` request replaces only that user's result in the requested category. Other results remain unchanged. The same random number may appear again.
 
 ## UML
 <img width="1900" height="1830" alt="image" src="https://github.com/user-attachments/assets/ed7b5c62-3d5c-467e-8b4d-037fcbc7deaf" />
